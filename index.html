@@ -17,6 +17,7 @@ h1{font-size:2.5rem;line-height:1.15;margin:0 0 12px;font-weight:600}
 p{margin:0}
 button{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);transform:translateX(-50%);white-space:nowrap;font:600 1.2rem 'Cormorant Garamond',Georgia,serif;color:#fbf3e4;background:#ffffff14;border:1px solid #f3cf8a;border-radius:99px;padding:12px 30px;cursor:pointer}
 #yt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:200px;height:200px;border:0;border-radius:14px}
+h1{font-size:2rem}
 </style>
 </head>
 <body>
@@ -54,13 +55,15 @@ function cake(){scene=3;lant=[];candles=[-64,-32,0,32,64].map(d=>({d,on:1}));say
 function finale(){scene=4;say("Happy Birthday"+(NAME?", "+NAME:"")+".",WISH);later(()=>button("Watch it again",intro),5000)}
 
 c.onpointerdown=e=>{const X=e.clientX,Y=e.clientY;
- if(scene==0&&Math.hypot(X-W/2,Y-H*.62)<80){scene=1;music();letter()}
+ if(scene==0&&Math.hypot(X-W/2,Y-envY())<80){scene=1;music();letter()}
  else if(scene==2)for(const l of lant){if(!l.go&&Math.hypot(X-l.x,Y-l.y)<60){l.go=1;chime([523,659,784][found]);say("",LINES[found++]);if(found==3)later(()=>button("There’s one more thing",cake),3500);break}}
- else if(scene==3){const k=candles.find(k=>k.on&&Math.abs(X-W/2-k.d)<17&&Math.abs(Y-(H*.68-105))<60);if(k){k.on=0;k.at=T;chime(880);if(candles.every(v=>!v.on)){say("Wish saved.","I hope it finds you soon.");later(finale,4200)}}}
+ else if(scene==3){const k=candles.find(k=>k.on&&Math.abs(X-W/2-k.d)<17&&Math.abs(Y-(cakeY()-105))<60);if(k){k.on=0;k.at=T;chime(880);if(candles.every(v=>!v.on)){say("Wish saved.","I hope it finds you soon.");later(finale,4200)}}}
 };
 
+function envY(){const h=Math.min(W*.76,320,H*.3)*.62;return Math.min(Math.max(H*.62,345+h*1.25),H-h/2-12)}
+function cakeY(){return Math.min(Math.max(H*.68,480),H-105)}
 function envelope(){
- const w=Math.min(W*.76,320),h=w*.62,X=W/2,Y=H*.62+Math.sin(T/900)*6,l=X-w/2,r=X+w/2,u=Y-h/2,d=Y+h/2;
+ const w=Math.min(W*.76,320,H*.3),h=w*.62,X=W/2,Y=envY()+Math.sin(T/900)*6,l=X-w/2,r=X+w/2,u=Y-h/2,d=Y+h/2;
  opened+=((scene?1:0)-opened)*.025;
  glow(X,Y,w,'#f3cf8a33');
  path('#c9a777',[[l,u],[r,u],[r,d],[l,d]]);
@@ -77,7 +80,7 @@ function lantern(l){
  path(g,[[-22,-38],[22,-38],[31,-8],[20,36],[-20,36],[-31,-8]]);glow(0,30,20,'#fffbe0');x.restore()
 }
 function drawCake(){
- const X=W/2,Y=H*.68;glow(X,Y-90,220,candles.some(k=>k.on)?'#ffb45a40':'#8899ff18');
+ const X=W/2,Y=cakeY();glow(X,Y-90,220,candles.some(k=>k.on)?'#ffb45a40':'#8899ff18');
  for(const[w,y,h,col]of[[260,86,12,'#d9d3e8'],[220,30,56,'#6b3427'],[176,-30,60,'#8a4632']]){x.fillStyle=col;x.beginPath();x.roundRect(X-w/2,Y+y,w,h,8);x.fill();if(h>20){x.fillStyle='#fff1e6';x.beginPath();x.roundRect(X-w/2,Y+y,w,15,8);x.fill();for(let i=12;i<w-8;i+=22){x.beginPath();x.roundRect(X-w/2+i,Y+y+8,10,14+(i*7%13),5);x.fill()}}}
  for(const k of candles){const cx=X+k.d,top=Y-88;x.fillStyle='#f3a6b8';x.fillRect(cx-4,top,8,58);
   if(k.on){const f=Math.sin(T/90+k.d)*2+R()*2;glow(cx,top-16,34,'#ffb84d99');x.fillStyle='#ffc94a';x.beginPath();x.moveTo(cx+f*.6,top-32-f);x.quadraticCurveTo(cx+10,top-8,cx,top-3);x.quadraticCurveTo(cx-10,top-8,cx+f*.6,top-32-f);x.fill();glow(cx,top-10,6,'#fff')}
