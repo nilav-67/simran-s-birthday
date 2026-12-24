@@ -1,1 +1,1 @@
-# simran-s-birthday
+# simran-birthday
