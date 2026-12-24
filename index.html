@@ -18,6 +18,10 @@ p{margin:0}
 button{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);transform:translateX(-50%);white-space:nowrap;font:600 1.2rem 'Cormorant Garamond',Georgia,serif;color:#fbf3e4;background:#ffffff14;border:1px solid #f3cf8a;border-radius:99px;padding:12px 30px;cursor:pointer}
 #yt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:200px;height:200px;border:0;border-radius:14px}
 h1{font-size:2rem}
+#t:not(:empty){background:#0b0f26e6;border-radius:18px;padding-top:12px;padding-bottom:14px;width:fit-content;box-sizing:border-box;max-width:min(520px,92%)}
+#yt{top:auto;left:auto;transform:none;right:12px;bottom:12px}
+@media(max-width:699px){#yt{left:50%;right:auto;transform:translateX(-50%)}button{bottom:230px}}
+body{background:#2a1c4a}
 </style>
 </head>
 <body>
@@ -33,7 +37,7 @@ const LINES=["You’re easy to talk to, and that’s rare.","You bring good ener
 const x=c.getContext('2d'),R=Math.random,TAU=Math.PI*2;
 let W,H,scene=0,T=0,lant=[],parts=[],candles=[],opened=0,found=0,timers=[],audio;
 const stars=[...Array(160)].map(()=>[R(),R(),R()*1.4+.3,R()*TAU]);
-function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight-(SONG&&W<700?215:0);c.style.height=H+'px';c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
 onresize=size;size();
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function say(h,p){t.classList.add('off');later(()=>{t.innerHTML='';for(const[g,s]of[['h1',h],['p',p]])if(s){const e=document.createElement(g);e.textContent=s;t.append(e)}t.classList.remove('off')},900)}
@@ -42,7 +46,7 @@ function chime(f){try{audio=audio||new AudioContext();const o=audio.createOscill
 function glow(X,Y,r,col){const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
 function path(col,pts){x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()}
 
-function music(){if(!SONG)return;let f=document.getElementById('yt');if(f)f.remove();f=document.createElement('iframe');f.id='yt';f.title='Song player';f.allow='autoplay; encrypted-media';f.src='https://www.youtube.com/embed/'+SONG+'?autoplay=1&playsinline=1&start='+START;document.body.append(f);t.style.top='225px'}
+function music(){if(!SONG)return;let f=document.getElementById('yt');if(f)f.remove();f=document.createElement('iframe');f.id='yt';f.title='Song player';f.allow='autoplay; encrypted-media';f.src='https://www.youtube.com/embed/'+SONG+'?autoplay=1&playsinline=1&start='+START;document.body.append(f)}
 function intro(){timers.forEach(clearTimeout);scene=0;opened=found=0;lant=[];parts=[];b.hidden=true;say("Something arrived for you","Tap the seal when you’re ready.")}
 function letter(){
  say("Today isn’t just another date.","");
@@ -60,10 +64,10 @@ c.onpointerdown=e=>{const X=e.clientX,Y=e.clientY;
  else if(scene==3){const k=candles.find(k=>k.on&&Math.abs(X-W/2-k.d)<17&&Math.abs(Y-(cakeY()-105))<60);if(k){k.on=0;k.at=T;chime(880);if(candles.every(v=>!v.on)){say("Wish saved.","I hope it finds you soon.");later(finale,4200)}}}
 };
 
-function envY(){const h=Math.min(W*.76,320,H*.3)*.62;return Math.min(Math.max(H*.62,345+h*1.25),H-h/2-12)}
-function cakeY(){return Math.min(Math.max(H*.68,480),H-105)}
+function envY(){return H*.62}
+function cakeY(){return H*.68}
 function envelope(){
- const w=Math.min(W*.76,320,H*.3),h=w*.62,X=W/2,Y=envY()+Math.sin(T/900)*6,l=X-w/2,r=X+w/2,u=Y-h/2,d=Y+h/2;
+ const w=Math.min(W*.76,320,H*.42),h=w*.62,X=W/2,Y=envY()+Math.sin(T/900)*6,l=X-w/2,r=X+w/2,u=Y-h/2,d=Y+h/2;
  opened+=((scene?1:0)-opened)*.025;
  glow(X,Y,w,'#f3cf8a33');
  path('#c9a777',[[l,u],[r,u],[r,d],[l,d]]);
