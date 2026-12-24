@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Something for you</title>
+<meta name="claude:search" content="A birthday surprise under a night sky: open a sealed envelope, release glowing lanterns, blow out candles and watch fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#070b1d;color:#fbf3e4;font:500 22px/1.5 'Cormorant Garamond',Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+#t{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 9%);padding:0 28px;max-width:520px;margin:auto;pointer-events:none;transition:opacity 1s,transform 1s;text-shadow:0 2px 12px #000}
+#t.off{opacity:0;transform:translateY(12px)}
+h1{font-size:2.5rem;line-height:1.15;margin:0 0 12px;font-weight:600}
+p{margin:0}
+button{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 7%);transform:translateX(-50%);white-space:nowrap;font:600 1.2rem 'Cormorant Garamond',Georgia,serif;color:#fbf3e4;background:#ffffff14;border:1px solid #f3cf8a;border-radius:99px;padding:12px 30px;cursor:pointer}
+#audioRetry{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:none;font:600 .95rem 'Cormorant Garamond',Georgia,serif;padding:8px 16px;background:#0b0f26e6;z-index:10}
+#yt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:200px;height:200px;border:0;border-radius:14px}
+h1{font-size:2rem}
+#t:not(:empty){background:#0b0f26e6;border-radius:18px;padding-top:12px;padding-bottom:14px;width:fit-content;box-sizing:border-box;max-width:min(520px,92%)}
+#yt{top:auto;left:auto;transform:none;right:12px;bottom:12px}
+@media(max-width:699px){#yt{left:50%;right:auto;transform:translateX(-50%)}button:not(#audioRetry){bottom:230px}}
+body{background:#2a1c4a}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Night sky surprise"></canvas>
+<div id="t" aria-live="polite"></div>
+<button id="b" hidden></button>
+<button id="audioRetry" hidden>Tap for music</button>
+<audio id="bgm" preload="auto" loop playsinline></audio>
+<script>
+const SONGS=["song.mp3","song.mp3.mp3"]; // tries song.mp3 first, then song.mp3.mp3
+const START=0; // seconds where your clip begins
+const NAME="Simran"; // her name
+const WISH="Really glad to have a friend like you. Hope this year brings you good people, good news and lots of reasons to laugh.";
+const LINES=["You’re easy to talk to, and that’s rare.","You bring good energy wherever you are.","I hope you get everything you’re working for."];
+const x=c.getContext('2d'),R=Math.random,TAU=Math.PI*2;
+let W,H,scene=0,T=0,lant=[],parts=[],candles=[],opened=0,found=0,timers=[],audio,songIdx=0;
+const bgm=document.getElementById('bgm');
+const audioRetry=document.getElementById('audioRetry');
+const stars=[...Array(160)].map(()=>[R(),R(),R()*1.4+.3,R()*TAU]);
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight-(W<700?0:0);c.style.height=H+'px';c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+onresize=size;size();
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function say(h,p){t.classList.add('off');later(()=>{t.innerHTML='';for(const[g,s]of[['h1',h],['p',p]])if(s){const e=document.createElement(g);e.textContent=s;t.append(e)}t.classList.remove('off')},900)}
+function button(label,f){b.textContent=label;b.hidden=false;b.onclick=()=>{b.hidden=true;f()}}
+function chime(f){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.09,n);g.gain.exponentialRampToValueAtTime(.001,n+1.6);o.connect(g).connect(audio.destination);o.start();o.stop(n+1.7)}catch(e){}}
+function glow(X,Y,r,col){const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
+function path(col,pts){x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()}
+
+function startAudio(){
+ if(!SONGS.length)return;
+ const tryPlay=()=>{
+  bgm.play().then(()=>{audioRetry.hidden=true;}).catch(()=>{audioRetry.hidden=false;});
+ };
+ if(!bgm.src){
+  bgm.src=SONGS[songIdx];
+  bgm.load();
+ }
+ bgm.onerror=()=>{
+  if(songIdx+1<SONGS.length){
+   songIdx++;
+   bgm.src=SONGS[songIdx];
+   bgm.load();
+   tryPlay();
+  }else{
+   audioRetry.hidden=false;
+  }
+ };
+ try{
+  if(START>0&&bgm.duration&&START<bgm.duration)bgm.currentTime=START;
+ }catch(e){}
+ tryPlay();
+}
+audioRetry.onclick=()=>startAudio();
+
+function music(){startAudio();}
+function intro(){timers.forEach(clearTimeout);scene=0;opened=found=0;lant=[];parts=[];b.hidden=true;say("Something arrived for you","Tap the seal when you’re ready.")}
+function letter(){
+ say("Today isn’t just another date.","");
+ later(()=>say("","Somewhere, years ago, a really good person was born today."),3600);
+ later(()=>say("","The whole world is busy with its lights. These ones are for you."),8000);
+ later(lanterns,12800)
+}
+function lanterns(){scene=2;lant=[.22,.5,.78].map((p,i)=>({x:W*p,y:H+90+i*40,ty:H*(.62+(i==1?.1:0)),go:0,ph:R()*TAU}));say("Three little lights","Tap each one. Each holds a reason.")}
+function cake(){scene=3;lant=[];candles=[-64,-32,0,32,64].map(d=>({d,on:1}));say("Now, make a wish","Think of it first. Then tap each flame.")}
+function finale(){scene=4;say("Happy Birthday"+(NAME?", "+NAME:"")+".",WISH);later(()=>button("Watch it again",intro),5000)}
+
+c.onpointerdown=e=>{const X=e.clientX,Y=e.clientY;
+ if(scene==0&&Math.hypot(X-W/2,Y-envY())<80){scene=1;music();letter()}
+ else if(scene==2)for(const l of lant){if(!l.go&&Math.hypot(X-l.x,Y-l.y)<60){l.go=1;chime([523,659,784][found]);say("",LINES[found++]);if(found==3)later(()=>button("There’s one more thing",cake),3500);break}}
+ else if(scene==3){const k=candles.find(k=>k.on&&Math.abs(X-W/2-k.d)<17&&Math.abs(Y-(cakeY()-105))<60);if(k){k.on=0;k.at=T;chime(880);if(candles.every(v=>!v.on)){say("Wish saved.","I hope it finds you soon.");later(finale,4200)}}}
+};
+
+function envY(){return H*.62}
+function cakeY(){return H*.68}
+function envelope(){
+ const w=Math.min(W*.76,320,H*.42),h=w*.62,X=W/2,Y=envY()+Math.sin(T/900)*6,l=X-w/2,r=X+w/2,u=Y-h/2,d=Y+h/2;
+ opened+=((scene?1:0)-opened)*.025;
+ glow(X,Y,w,'#f3cf8a33');
+ path('#c9a777',[[l,u],[r,u],[r,d],[l,d]]);
+ if(opened>.5)path('#b8966a',[[l,u],[X,u-(opened-.5)*h*1.2],[r,u]]);
+ x.fillStyle='#fdf8ec';x.fillRect(l+14,u+10-opened*h*.75,w-28,h-20);
+ path('#e3c592',[[l,u],[X,Y+8],[l,d]]);path('#e3c592',[[r,u],[X,Y+8],[r,d]]);path('#eed3a3',[[l,d],[X,Y-6],[r,d]]);
+ if(opened<=.5){path('#f1d9ad',[[l,u],[X,u+(1-opened*2)*h*.62],[r,u]]);if(!scene){glow(X,Y+6,40+Math.sin(T/300)*6,'#ff8f7a66');x.fillStyle='#9e2b35';x.beginPath();x.arc(X,Y+6,21,0,TAU);x.fill();x.fillStyle='#f6c9b4';x.font='24px serif';x.textAlign='center';x.fillText('♥',X,Y+15)}}
+}
+function lantern(l){
+ if(l.go){l.y-=1.1;l.s=(l.s||1)*.998}else l.y+=(l.ty-l.y)*.025;
+ const X=l.x+Math.sin(T/1100+l.ph)*9,s=l.s||1;
+ glow(X,l.y,90*s,'#ffa53e55');x.save();x.translate(X,l.y);x.scale(s,s);
+ const g=x.createLinearGradient(0,-40,0,40);g.addColorStop(0,'#d9481f');g.addColorStop(1,'#ffd36b');
+ path(g,[[-22,-38],[22,-38],[31,-8],[20,36],[-20,36],[-31,-8]]);glow(0,30,20,'#fffbe0');x.restore()
+}
+function drawCake(){
+ const X=W/2,Y=cakeY();glow(X,Y-90,220,candles.some(k=>k.on)?'#ffb45a40':'#8899ff18');
+ for(const[w,y,h,col]of[[260,86,12,'#d9d3e8'],[220,30,56,'#6b3427'],[176,-30,60,'#8a4632']]){x.fillStyle=col;x.beginPath();x.roundRect(X-w/2,Y+y,w,h,8);x.fill();if(h>20){x.fillStyle='#fff1e6';x.beginPath();x.roundRect(X-w/2,Y+y,w,15,8);x.fill();for(let i=12;i<w-8;i+=22){x.beginPath();x.roundRect(X-w/2+i,Y+y+8,10,14+(i*7%13),5);x.fill()}}}
+ for(const k of candles){const cx=X+k.d,top=Y-88;x.fillStyle='#f3a6b8';x.fillRect(cx-4,top,8,58);
+  if(k.on){const f=Math.sin(T/90+k.d)*2+R()*2;glow(cx,top-16,34,'#ffb84d99');x.fillStyle='#ffc94a';x.beginPath();x.moveTo(cx+f*.6,top-32-f);x.quadraticCurveTo(cx+10,top-8,cx,top-3);x.quadraticCurveTo(cx-10,top-8,cx+f*.6,top-32-f);x.fill();glow(cx,top-10,6,'#fff')}
+  else if(T-k.at<3000&&R()<.35)parts.push({x:cx,y:top-4,vx:(R()-.5)*.3,vy:-.7,life:1,f:.012,g:0,r:4,col:'200,200,215',a:.18})}
+}
+function burst(){const X=W*(.12+R()*.76),Y=H*(.1+R()*.55),col=['255,209,102','255,126,182','140,200,255','190,255,190','255,255,255'][R()*5|0];for(let i=0;i<80;i++){const a=R()*TAU,v=R()*3.6+.4;parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,f:.006+R()*.008,g:.025,r:1.8,col,a:1})}}
+
+function frame(n){T=n;
+ const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,'#050818');s.addColorStop(1,'#2a1c4a');x.fillStyle=s;x.fillRect(0,0,W,H);
+ for(const[a,d,r,p]of stars){x.fillStyle=`rgba(255,250,235,${.35+.4*Math.sin(n/700+p)})`;x.beginPath();x.arc(a*W,d*H,r,0,TAU);x.fill()}
+ if(scene<2)envelope();if(scene==2)lant.forEach(lantern);if(scene==3)drawCake();
+ if(scene==4&&R()<.035)burst();
+ parts=parts.filter(p=>p.life>0);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+p.g;p.life-=p.f;const al=Math.max(0,p.life*p.a);x.fillStyle=`rgba(${p.col},${al})`;x.beginPath();x.arc(p.x,p.y,p.g?p.r:p.r+(1-p.life)*10,0,TAU);x.fill();if(p.g){x.strokeStyle=`rgba(${p.col},${al*.5})`;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*5,p.y-p.vy*5);x.stroke()}}
+ requestAnimationFrame(frame)
+}
+intro();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
